@@ -256,6 +256,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- PDF: long step labels ran into their step on some computers (Windows among them). The PDF
+  converter measured right-aligned text with the computer's own "Courier", which can be narrower
+  than the PDF's; every text in a PDF is now placed from its computed start.
 - Export preview: the page buttons were tiny, and after clicking "next" past the last page
   "previous" needed as many clicks to move. They are now labelled buttons that stop at the first
   and last page, and ← / → turn pages on the preview.

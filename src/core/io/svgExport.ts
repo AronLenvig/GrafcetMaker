@@ -63,7 +63,10 @@ export interface SvgOptions {
   only?: ReadonlySet<Id>;
   /** Textbook notation (overbars, ·, +) instead of the typed text. */
   textbook?: boolean;
-  /** For PDF standard fonts: Latin-1 comparison operators and vector arrows for ↑/↓. */
+  /**
+   * For PDF standard fonts: Latin-1 comparison operators, vector arrows for ↑/↓, and every text
+   * placed by its start (no text-anchor, which svg2pdf resolves with the browser's fonts).
+   */
   latin1?: boolean;
   /** Font family list for text. */
   fontFamily?: string;
@@ -140,8 +143,13 @@ class Writer {
     const x0 = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
     const by = baseline(y, size);
     if (!this.opts.latin1 || !/[↑↓]/.test(s)) {
+      // For a PDF, every text starts where it is computed (Courier has exactly this advance):
+      // svg2pdf measures text-anchor text with the browser's own "Courier", whose width depends on
+      // the fonts installed (Windows' bitmap Courier is narrower), so right-aligned step labels
+      // ran into their step.
+      const anchored = anchor !== 'start' && !this.opts.latin1;
       this.parts.push(
-        `<text x="${n(anchor === 'start' ? x0 : x)}" y="${n(by)}" font-size="${size}" fill="${color}"${anchor !== 'start' ? ` text-anchor="${anchor}"` : ''} xml:space="preserve">${escapeXml(s)}</text>`,
+        `<text x="${n(anchored ? x : x0)}" y="${n(by)}" font-size="${size}" fill="${color}"${anchored ? ` text-anchor="${anchor}"` : ''} xml:space="preserve">${escapeXml(s)}</text>`,
       );
       return;
     }

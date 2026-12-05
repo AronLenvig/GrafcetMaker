@@ -431,6 +431,10 @@ Autonomous build log. Read this first in every session and resume from **Current
   (default: one page while at least 70 %, else the page width over several pages) and
   orientation `auto`; stored export settings now carry a version, and unversioned ones holding
   the old default (A4 portrait, fit) read as the new one.
+- Fix (owner report): PDF text is written start-anchored (`latin1` mode of `svgExport`): svg2pdf
+  resolves `text-anchor` by measuring with the browser's "Courier" (canvas or SVG), which differs
+  per computer, so right-aligned step labels overran their step. Reproduced with a fontconfig
+  alias of Courier to a narrower font, then verified fixed.
 - Export dialog (owner request): formats grouped, options as rows (`Segmented` radios, `Choice`
   drop-downs), scope **All grafcets** by default (stored settings version 3 reads the old default
   "current grafcet" as the new one), page navigation under the preview: labelled, bounded, ← / →.

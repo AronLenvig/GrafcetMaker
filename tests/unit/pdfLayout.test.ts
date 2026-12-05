@@ -80,4 +80,37 @@ describe('PDF pages', () => {
     expect(fixed.scale).toBeCloseTo(UNIT_MM);
     expect(fixed.rows.length).toBeGreaterThan(1);
   });
+
+  it('places PDF text by its start, never by text-anchor (measured with the browser fonts)', () => {
+    const p = buildProject({
+      name: 'Labels',
+      variables: [],
+      grafcets: [
+        {
+          name: 'G1',
+          steps: [
+            { n: 10, kind: 'initial', label: 'Vent paa 5 aesker og R1 klar' },
+            { n: 11, label: 'Kort' },
+          ],
+          transitions: [
+            [[10], 'a', [11]],
+            [[11], 'b', [10]],
+          ],
+        },
+      ],
+    });
+    const g = p.grafcets[p.grafcetOrder[0]!]!;
+    const pdf = grafcetToSvg(g, { latin1: true });
+    expect(pdf.body).not.toContain('text-anchor');
+    // Every label ends at the same place, 8 units left of its step, whatever its length.
+    const step = Object.values(g.steps).find((s) => s.number === 10)!;
+    for (const label of ['Vent paa 5 aesker og R1 klar', 'Kort']) {
+      const m = new RegExp(`<text x="([\\d.-]+)"[^>]*>${label}</text>`).exec(pdf.body);
+      expect(m, label).not.toBeNull();
+      const end = Number(m![1]) + label.length * 11 * 0.6;
+      expect(end).toBeCloseTo(step.position.x - 20 - 8, 1);
+    }
+    // Other exports keep text-anchor: their viewer measures and draws with the same font.
+    expect(grafcetToSvg(g).body).toContain('text-anchor="end"');
+  });
 });
